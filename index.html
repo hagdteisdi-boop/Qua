@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi mày nè! 🎁</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ----- MÀN HÌNH 1: HỘP QUÀ ----- */
+        #intro-screen {
+            text-align: center;
+            transition: 0.5s;
+            z-index: 10;
+        }
+
+        .gift-box-icon {
+            font-size: 130px;
+            cursor: pointer;
+            animation: shake 1.5s infinite;
+            filter: drop-shadow(0 15px 20px rgba(0,0,0,0.15));
+            margin-bottom: 30px;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-8deg) scale(1.1); }
+            50% { transform: rotate(8deg) scale(1.1); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .btn-open {
+            background: #ff6b81;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            padding: 18px 45px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 129, 0.4);
+            transition: 0.3s;
+        }
+
+        /* ----- MÀN HÌNH 2: CÂU HỎI ----- */
+        #question-screen {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 60px 50px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            display: none;
+            opacity: 0;
+            transform: scale(0.8);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .question-text {
+            font-size: 2.2rem;
+            color: #2f3542;
+            margin-bottom: 15px;
+        }
+
+        .sub-text {
+            font-size: 1.3rem;
+            color: #57606f;
+            margin-bottom: 50px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px; /* Nới rộng khoảng cách 2 nút */
+            min-height: 80px;
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 35px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn-yes {
+            background: #ff4757;
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-no {
+            background: #a4b0be;
+            color: white;
+            position: relative; /* Sẽ đổi sang fixed khi chạy */
+            z-index: 100;
+        }
+
+        /* ----- MÀN HÌNH 3: THÀNH CÔNG ----- */
+        #success-screen {
+            display: none;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .success-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ff4757;
+            text-shadow: 3px 3px 0px #fff;
+            animation: pop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .floating-item {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN HÌNH 1 -->
+    <div id="intro-screen">
+        <div class="gift-box-icon" onclick="openGift()">🎁</div>
+        <button class="btn-open" onclick="openGift()">Mở Quà Của Mày Nè!</button>
+    </div>
+
+    <!-- MÀN HÌNH 2 -->
+    <div id="question-screen">
+        <h1 class="question-text">Hỏi thật nhé... 🫣</h1>
+        <p class="sub-text">Mày có thích tao không?</p>
+        
+        <div class="button-group">
+            <button class="btn btn-yes" onclick="sayYes()">Thích chứ!</button>
+            <button class="btn btn-no" id="btn-no" onmouseover="runAway()" ontouchstart="runAway()">Không!</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 3 -->
+    <div id="success-screen">
+        <h1 class="success-text">Tao Biết Mà! 🥰<br>Luv uuuu!</h1>
+    </div>
+
+    <script>
+        function openGift() {
+            const intro = document.getElementById('intro-screen');
+            const question = document.getElementById('question-screen');
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                question.style.display = 'block';
+                setTimeout(() => {
+                    question.style.opacity = '1';
+                    question.style.transform = 'scale(1)';
+                }, 50);
+            }, 500);
+        }
+
+        function runAway() {
+            const btn = document.getElementById('btn-no');
+            
+            // Lấy kích thước màn hình và nút
+            const padding = 20; // Giữ cách mép màn hình 20px
+            const maxX = window.innerWidth - btn.offsetWidth - padding;
+            const maxY = window.innerHeight - btn.offsetHeight - padding;
+
+            // Tính toán vị trí ngẫu nhiên
+            let randomX = Math.floor(Math.random() * maxX);
+            let randomY = Math.floor(Math.random() * maxY);
+
+            // Đảm bảo nút không nhảy ra ngoài mép trái/trên (ít nhất là padding)
+            randomX = Math.max(padding, randomX);
+            randomY = Math.max(padding, randomY);
+
+            // Chuyển sang fixed để di chuyển khắp màn hình
+            btn.style.position = 'fixed';
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+            btn.style.transition = '0.15s ease-out'; // Nhảy nhanh và mượt
+        }
+
+        function sayYes() {
+            document.getElementById('question-screen').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'block';
+
+            // Bắn pháo hoa
+            const end = Date.now() + 4000;
+            (function frame() {
+                confetti({
+                    particleCount: 7,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4757', '#ffffff']
+                });
+                confetti({
+                    particleCount: 7,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4757', '#ffffff']
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            // Mưa tim và quà
+            setInterval(() => {
+                const items = ['❤️', '💖', '🎁', '💝', '✨'];
+                const div = document.createElement('div');
+                div.innerText = items[Math.floor(Math.random() * items.length)];
+                div.classList.add('floating-item');
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                div.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 5000);
+            }, 150);
+        }
+    </script>
+</body>
+</html>
